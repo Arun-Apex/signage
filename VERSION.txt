@@ -1,0 +1,8 @@
+pisignage-opensource-server RBAC patch (invite-only users)
+Version hash (tree sha256): 2a715dac3fa84770f76d959110872b235e3939a09732d1a40f81268b1fd9eacb
+Generated: 2026-02-17T14:15:00.339808Z
+
+Notes:
+- JWT expiry: 2 hours
+- Login endpoint: POST /api/auth/login
+- User management endpoints (superadmin): /api/users*

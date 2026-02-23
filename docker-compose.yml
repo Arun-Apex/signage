@@ -1,0 +1,33 @@
+version: '3'
+services:
+  mongo:
+    image: mongo:5.0
+    restart: unless-stopped
+    ports:
+      - 27017:27017
+    volumes:
+      - mongodb:/data/db
+      - mongodb_config:/data/configdb
+  pisignage-server:
+    build: .
+    restart: unless-stopped
+    environment:
+      # REQUIRED: set a strong secret for JWT signing (admin UI RBAC)
+      JWT_SECRET: "CHANGE_ME_TO_A_LONG_RANDOM_STRING"
+      # Optional: bootstrap first superadmin using scripts/create-superadmin.js
+      # BOOTSTRAP_SUPERADMIN_USER: "superadmin"
+      # BOOTSTRAP_SUPERADMIN_PASS: "CHANGE_ME"
+      # BOOTSTRAP_SUPERADMIN_EMAIL: ""
+    ports:
+      - 3000:3000
+    volumes:
+      - media:/media
+      - data:/data
+    depends_on:
+      - mongo
+
+volumes:
+  mongodb:
+  mongodb_config:
+  media:
+  data:

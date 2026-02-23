@@ -1,0 +1,31 @@
+<div class="container" style="max-width:420px; margin-top:80px;">
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <h4 style="margin:0;">Sign in</h4>
+    </div>
+    <div class="panel-body">
+      <div class="alert alert-danger" ng-show="err">{{err}}</div>
+
+      <form ng-submit="login()">
+        <div class="form-group">
+          <label>Username</label>
+          <input class="form-control" ng-model="form.username" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-control" ng-model="form.password" autocomplete="current-password" required />
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" ng-disabled="loading">
+          <span ng-if="!loading">Login</span>
+          <span ng-if="loading">Signing in…</span>
+        </button>
+      </form>
+
+      <p class="text-muted" style="margin-top:10px; margin-bottom:0;">
+        Ask your superadmin to create an account.
+      </p>
+    </div>
+  </div>
+</div>

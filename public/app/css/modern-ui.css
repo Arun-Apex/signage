@@ -1,0 +1,249 @@
+/*
+  piSignage "Cloud-like" theme (Bootstrap 3 friendly)
+  - Pure CSS (no layout/position overrides)
+  - Only visual tokens: colors, radius, shadows, spacing
+  - Designed to NOT break dropdowns / ng-sortable / modals
+*/
+
+/* ---------- Theme tokens ---------- */
+:root{
+  --bg0:#fff7f0;          /* very light peach */
+  --bg1:#f6efe6;          /* warm cloudy */
+  --card:#ffffff;
+  --border:rgba(30,41,59,.10);
+  --shadow:0 10px 26px rgba(17,24,39,.08);
+
+  --sage-50:#eef5ea;
+  --sage-100:#e2f0da;
+  --sage-200:#cfe6c0;
+  --sage-600:#2f8f4e;
+  --sage-700:#24743f;
+
+  --sky-100:#dceffb;
+  --sky-600:#2f90c9;
+
+  --text:#1f2937;
+  --muted:#6b7280;
+}
+
+/* ---------- Page background ---------- */
+body{
+  background: radial-gradient(1200px 600px at 70% 18%, rgba(255, 232, 212, .55), transparent 60%),
+              radial-gradient(1100px 700px at 20% 60%, rgba(255, 246, 235, .90), transparent 55%),
+              linear-gradient(180deg, var(--bg0), var(--bg1));
+  color: var(--text);
+}
+
+/* ---------- Navbar (keep Bootstrap behavior) ---------- */
+.navbar{
+  background:#fff !important;
+  border:0 !important;
+  border-bottom:1px solid var(--border) !important;
+  box-shadow:0 6px 18px rgba(17,24,39,.06) !important;
+}
+.navbar .navbar-brand,
+.navbar a,
+.navbar-nav > li > a{
+  color:#334155 !important;
+}
+.navbar-nav > li > a:hover{
+  color:#0f172a !important;
+}
+.navbar-nav > .active > a,
+.navbar-nav > .active > a:hover{
+  background:transparent !important;
+  color:#166534 !important;
+}
+
+/* ---------- Panels / cards ---------- */
+.panel,
+.panel-default,
+.panel-info{
+  border-radius:16px !important;
+  border:1px solid var(--border) !important;
+  box-shadow: var(--shadow) !important;
+  background: var(--card) !important;
+}
+
+.panel-heading{
+  border-top-left-radius:16px !important;
+  border-top-right-radius:16px !important;
+  border-bottom:1px solid var(--border) !important;
+}
+
+/* Light green header band like piSignage Cloud */
+.panel-default > .panel-heading,
+.panel-info > .panel-heading{
+  background: linear-gradient(180deg, var(--sage-50), rgba(238,245,234,.65)) !important;
+  color:#1f2937 !important;
+}
+
+/* ---------- Lists / selection ---------- */
+.list-group-item{
+  border-color: rgba(30,41,59,.08) !important;
+}
+.list-group-item:hover{
+  background: rgba(226,240,218,.35) !important;
+}
+.list-group-item.active,
+.list-group-item.active:hover{
+  background: rgba(47,143,78,.14) !important;
+  border-color: rgba(47,143,78,.22) !important;
+  color:#0f172a !important;
+}
+
+/* ---------- Form controls ---------- */
+.form-control{
+  border-radius:12px !important;
+  border:1px solid rgba(30,41,59,.12) !important;
+  box-shadow:none !important;
+}
+.form-control:focus{
+  border-color: rgba(47,143,78,.45) !important;
+  box-shadow: 0 0 0 3px rgba(47,143,78,.12) !important;
+}
+
+/* ---------- Buttons (match theme) ---------- */
+.btn{
+  border-radius:999px !important;
+  font-weight:600 !important;
+  letter-spacing:.2px;
+}
+
+/* Primary action green (ex: +ADD, folder +) */
+.btn-success{
+  background: linear-gradient(180deg, #35a45a, var(--sage-600)) !important;
+  border-color: rgba(0,0,0,.0) !important;
+  box-shadow: 0 10px 18px rgba(47,143,78,.18) !important;
+}
+.btn-success:hover,
+.btn-success:focus{
+  background: linear-gradient(180deg, #2f9a53, var(--sage-700)) !important;
+  box-shadow: 0 12px 22px rgba(47,143,78,.22) !important;
+}
+
+/* Info button (Labels) – soft sky */
+.btn-info{
+  background: linear-gradient(180deg, #4cb0ea, var(--sky-600)) !important;
+  border-color: rgba(0,0,0,.0) !important;
+  box-shadow: 0 10px 18px rgba(47,144,201,.18) !important;
+}
+.btn-info:hover,
+.btn-info:focus{
+  background: linear-gradient(180deg, #3aa7e4, #247fb7) !important;
+}
+
+/* Secondary (EDIT, small + in playlist input) */
+.btn-default{
+  background: rgba(255,255,255,.92) !important;
+  border:1px solid rgba(30,41,59,.14) !important;
+  color:#334155 !important;
+  box-shadow: 0 6px 12px rgba(17,24,39,.06) !important;
+}
+.btn-default:hover,
+.btn-default:focus{
+  background:#fff !important;
+  border-color: rgba(30,41,59,.20) !important;
+}
+
+/* Tight sizes should still look pill */
+.btn-xs,
+.btn-sm{
+  border-radius:999px !important;
+}
+.btn-xs{ padding: 2px 10px !important; }
+.btn-sm{ padding: 6px 12px !important; }
+
+/* Make the tiny playlist "+" button feel like part of the input group */
+.input-group-btn .btn,
+.btn-group .btn{
+  border-radius:999px !important;
+}
+
+/* ---------- Dropdown menus (Add menu, etc.) ---------- */
+.dropdown-menu{
+  border-radius:14px !important;
+  border:1px solid rgba(30,41,59,.12) !important;
+  box-shadow: 0 16px 40px rgba(17,24,39,.14) !important;
+  padding: 8px 0 !important;
+}
+.dropdown-menu > li > a{
+  padding: 8px 14px !important;
+  color:#334155 !important;
+}
+.dropdown-menu > li > a:hover{
+  background: rgba(226,240,218,.45) !important;
+  color:#0f172a !important;
+}
+
+/* ---------- Asset tiles/thumbs (keep structure, improve feel) ---------- */
+/* Works with the list-style layout too: just softens the thumb */
+img.img-thumbnail,
+.thumbnail{
+  border-radius:14px !important;
+  border:1px solid rgba(30,41,59,.10) !important;
+  box-shadow: 0 10px 20px rgba(17,24,39,.08) !important;
+}
+
+/* Icon-like thumbnails (e.g., N) */
+.pi-asset-icon,
+.asset-icon,
+.assetThumb{
+  border-radius:14px !important;
+}
+
+/* ---------- Small utility: soften links ---------- */
+a{ color:#1f6f44; }
+a:hover{ color:#155a35; }
+
+/* =========================
+   WIDER ASSIGN/PLAYLIST MODAL (Bootstrap 3)
+   ========================= */
+
+/* Make modals wider on desktop (keeps mobile responsive) */
+@media (min-width: 992px) {
+  .modal-dialog {
+    width: 1100px;          /* try 1200px if you want even wider */
+  }
+}
+
+/* On very large screens, allow even more width */
+@media (min-width: 1400px) {
+  .modal-dialog {
+    width: 1250px;
+  }
+}
+
+/* Keep modal usable on smaller screens */
+@media (max-width: 991px) {
+  .modal-dialog {
+    width: auto;
+    margin: 10px;
+  }
+}
+
+/* Avoid cramped header buttons + prevent content overflow */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.modal-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.modal-header .btn,
+.modal-header button.btn {
+  white-space: nowrap;
+}
+
+/* Scroll inside modal instead of pushing layout */
+.modal-body {
+  max-height: calc(100vh - 180px);
+  overflow: auto;
+}
+
+.modal-dialog { width: 92vw; max-width: 900px; }
+
+

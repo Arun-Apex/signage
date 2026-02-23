@@ -1,0 +1,33 @@
+<div class="panel panel-default">
+  <div class="panel-heading">
+    <div class="row">
+      <div class="col-xs-8">
+        <strong>Folders</strong>
+      </div>
+      <div class="col-xs-4 text-right" ng-if="auth.hasAnyRole('superadmin')">
+        <button class="btn btn-xs btn-success" ng-click="fn.newFolder()" title="Create folder"><i class="fa fa-plus"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-group">
+    <a class="list-group-item"
+       ng-repeat="f in flatFolders"
+       ng-click="fn.select(f)"
+       ng-class="{'active': selectedFolder && selectedFolder._id === f._id}">
+      <span ng-style="{'margin-left': (f._depth * 12) + 'px'}">
+        <i class="fa" ng-class="{'fa-folder-open': selectedFolder && selectedFolder._id===f._id, 'fa-folder': !(selectedFolder && selectedFolder._id===f._id)}"></i>
+        {{f.name}}
+      </span>
+      <span class="pull-right" ng-if="auth.hasAnyRole('superadmin') && f.name !== 'Root'">
+        <i class="fa fa-pencil text-muted" ng-click="fn.rename($event, f)" title="Rename"></i>
+        &nbsp;
+        <i class="fa fa-trash text-danger" ng-click="fn.delete($event, f)" title="Delete"></i>
+      </span>
+    </a>
+  </div>
+
+  <div class="panel-footer" style="padding:8px;" ng-if="selectedFolder">
+    <small class="text-muted">Selected: {{selectedFolder.name}}</small>
+  </div>
+</div>

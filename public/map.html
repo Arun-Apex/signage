@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Signage Live Map</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet + MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <style>
+    #map { height: 100vh; }
+    .filter-box {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: white;
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+      font-family: sans-serif;
+      width: 230px;
+    }
+    .filter-box label { display: block; margin-bottom: 4px; }
+    .counts { margin-top: 5px; font-size: 13px; color: #444; }
+    #search {
+      width: 100%; margin-top: 8px;
+      padding: 4px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="filter-box">
+  <strong>Filter:</strong><br>
+  <label><input type="radio" name="filter" value="all" checked> All</label>
+  <label><input type="radio" name="filter" value="online"> 🟢 Online</label>
+  <label><input type="radio" name="filter" value="offline"> 🔴 Offline</label>
+
+  <input type="text" id="search" placeholder="Search player name" />
+  <div class="counts" id="counts">Loading counts...</div>
+  <div class="counts" id="lastRefresh">🕒 Last refreshed: --</div>
+</div>
+
+<!-- Leaflet + MarkerCluster JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+<script>
+// Map init
+const map = L.map('map').setView([13.75, 100.5], 6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: 'Map data © OpenStreetMap contributors'
+}).addTo(map);
+
+// Marker icons
+const greenIcon = new L.Icon({
+  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  iconSize: [25, 41], iconAnchor: [12, 41],
+  popupAnchor: [1, -34], shadowSize: [41, 41]
+});
+const redIcon = new L.Icon({
+  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  iconSize: [25, 41], iconAnchor: [12, 41],
+  popupAnchor: [1, -34], shadowSize: [41, 41]
+});
+
+// Weather code to emoji
+function getWeatherIcon(code) {
+  if (code === 0) return "☀️";
+  if (code >= 1 && code <= 3) return "🌤️";
+  if (code === 45 || code === 48) return "🌫️";
+  if (code >= 51 && code <= 57) return "🌦️";
+  if (code >= 61 && code <= 67) return "🌧️";
+  if (code >= 71 && code <= 77) return "🌨️";
+  if (code >= 80 && code <= 82) return "🌧️";
+  if (code >= 95 && code <= 99) return "⛈️";
+  return "❓";
+}
+
+// Auth headers
+const headers = new Headers();
+headers.set('Authorization', 'Basic ' + btoa('octopus:octopus'));
+
+const markerCluster = L.markerClusterGroup();
+const markerMap = new Map(); // Map player ID to marker
+
+map.addLayer(markerCluster);
+
+// Update refresh timestamp
+function updateLastRefresh() {
+  const now = new Date();
+  document.getElementById("lastRefresh").innerText =
+    `🕒 Last refreshed: ${now.toLocaleString()}`;
+}
+
+// Main update logic (AJAX-style)
+async function updateMarkers() {
+  const filter = document.querySelector('input[name="filter"]:checked').value;
+  const search = document.getElementById('search').value.trim().toLowerCase();
+
+  try {
+    console.log("Attempting to fetch /api/players...");
+    const res = await fetch('/api/players', { headers });
+    console.log("Fetch response received:", res);
+
+    if (!res.ok) {
+      console.error("API request failed with status:", res.status, res.statusText);
+      const errorText = await res.text();
+      console.error("Error response body:", errorText);
+      document.getElementById("counts").innerText = `Error: Could not load player data. Status: ${res.status}`;
+      return;
+    }
+
+    const data = await res.json();
+    console.log("Player data received:", data);
+    const players = data.data.objects;
+
+    let online = 0, offline = 0, total = 0;
+
+    // Clear existing markers for a clean refresh
+    markerCluster.clearLayers();
+    markerMap.clear();
+
+    for (const player of players) {
+      const id = player._id;
+      const lat = parseFloat(player.lat);
+      const lng = parseFloat(player.lng);
+      const isOnline = player.isConnected;
+      const nameMatch = player.name?.toLowerCase().includes(search);
+
+      if (isNaN(lat) || isNaN(lng)) continue;
+      if ((filter === 'online' && !isOnline) || (filter === 'offline' && isOnline)) continue;
+      if (search && !nameMatch) continue;
+
+      total++; isOnline ? online++ : offline++;
+
+      try {
+        const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true`);
+        const weather = (await weatherRes.json()).current_weather;
+        const weatherIcon = getWeatherIcon(weather.weathercode);
+        const icon = isOnline ? greenIcon : redIcon;
+
+        const popup = `
+          <strong>${player.name}</strong><br>
+          Group: ${player.group?.name || 'N/A'}<br>
+          Playlist: ${player.currentPlaylist || 'None'}<br>
+          IP: ${player.myIpAddress?.split(" ")[0] || 'N/A'}<br>
+          Status: ${isOnline ? '🟢 Online' : '🔴 Offline'}<br>
+          Player Temp: ${player.piTemperature}°C<br>
+          <hr>
+          ${weatherIcon} ${weather.temperature}°C<br>
+          <small>Updated: ${new Date(player.lastReported).toLocaleString()}</small>
+        `;
+
+        const marker = L.marker([lat, lng], { icon }).bindPopup(popup);
+        markerCluster.addLayer(marker);
+        markerMap.set(id, marker);
+
+      } catch (e) {
+        console.warn("Weather fetch failed for player:", player.name, e);
+      }
+    }
+
+    document.getElementById("counts").innerText = `Total: ${total} | 🟢 ${online} | 🔴 ${offline}`;
+    updateLastRefresh();
+
+  } catch (error) {
+      console.error("A network error occurred while fetching player data. This is likely the root cause.", error);
+      document.getElementById("counts").innerText = "Error: Network connection failed. See console for details.";
+  }
+}
+
+// Filter + search listeners
+document.querySelectorAll('input[name="filter"]').forEach(el => el.addEventListener('change', updateMarkers));
+document.getElementById('search').addEventListener('input', updateMarkers);
+
+// Initial + auto refresh
+updateMarkers();
+setInterval(updateMarkers, 60000);
+</script>
+
+</body>
+</html>
